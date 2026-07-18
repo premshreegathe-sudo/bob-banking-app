@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Withdraw Funds — SecureBank{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-9 col-md-6 col-lg-5">
+
+    <div class="card border-0 shadow-sm mt-2">
+      <div class="card-header bg-warning text-dark text-center py-3">
+        <h4 class="mb-0"><i class="bi bi-arrow-up-circle me-2"></i>Withdraw Funds</h4>
+      </div>
+
+      <div class="card-body p-4">
+
+        <!-- Current balance display -->
+        <div class="alert alert-info d-flex align-items-center mb-4" role="alert">
+          <i class="bi bi-wallet2 me-2 fs-5"></i>
+          <div>
+            Available balance:
+            <strong class="ms-1">${{ balance|currency }}</strong>
+          </div>
+        </div>
+
+        <form action="{{ url_for('transactions.withdraw') }}" method="POST" novalidate>
+
+          <!-- Amount -->
+          <div class="mb-4">
+            <label for="amount" class="form-label fw-semibold">Withdrawal Amount (USD)</label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text bg-warning-subtle text-warning-emphasis fw-bold">$</span>
+              <input
+                type="number"
+                id="amount"
+                name="amount"
+                class="form-control"
+                placeholder="0.00"
+                min="0.01"
+                max="{{ balance }}"
+                step="0.01"
+                required
+                autofocus
+              />
+            </div>
+            <div class="form-text">
+              Maximum withdrawal: <strong>${{ balance|currency }}</strong>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-warning btn-lg text-dark">
+              <i class="bi bi-check-circle me-2"></i>Confirm Withdrawal
+            </button>
+            <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+            </a>
+          </div>
+
+        </form>
+      </div><!-- /card-body -->
+    </div><!-- /card -->
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — SecureBank{% endblock %}
+
+{% block content %}
+
+<!-- Welcome header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0">
+    <i class="bi bi-house-door me-2 text-primary"></i>
+    Welcome, <span class="text-primary">{{ customer_name }}</span>
+  </h3>
+  <span class="text-muted small">Account Summary</span>
+</div>
+
+<!-- Balance card -->
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body text-center py-4">
+        <p class="text-muted mb-1 small text-uppercase fw-semibold letter-spacing-1">
+          <i class="bi bi-wallet2 me-1"></i>Available Balance
+        </p>
+        <h1 class="display-5 fw-bold text-success mb-0">
+          ${{ balance|currency }}
+        </h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="col-12 col-md-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body d-flex flex-column justify-content-center gap-3 p-4">
+        <h6 class="text-muted text-uppercase fw-semibold mb-2">Quick Actions</h6>
+
+        <a href="{{ url_for('transactions.deposit') }}" class="btn btn-success btn-lg">
+          <i class="bi bi-arrow-down-circle me-2"></i>Deposit Funds
+        </a>
+        <a href="{{ url_for('transactions.withdraw') }}" class="btn btn-warning btn-lg text-dark">
+          <i class="bi bi-arrow-up-circle me-2"></i>Withdraw Funds
+        </a>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-secondary btn-lg">
+          <i class="bi bi-box-arrow-right me-2"></i>Logout
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent transactions -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white fw-semibold py-3">
+    <i class="bi bi-clock-history me-2 text-primary"></i>Recent Transactions
+  </div>
+  <div class="card-body p-0">
+    {% if transactions %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Type</th>
+              <th class="text-end">Amount</th>
+              <th class="text-end">Balance After</th>
+              <th class="text-end">Date &amp; Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in transactions %}
+            <tr>
+              <td>
+                {% if tx['type'] == 'deposit' %}
+                  <span class="badge bg-success-subtle text-success border border-success-subtle">
+                    <i class="bi bi-arrow-down-circle me-1"></i>Deposit
+                  </span>
+                {% else %}
+                  <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                    <i class="bi bi-arrow-up-circle me-1"></i>Withdrawal
+                  </span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-semibold">
+                {% if tx['type'] == 'deposit' %}
+                  <span class="text-success">+${{ tx['amount']|currency }}</span>
+                {% else %}
+                  <span class="text-warning-emphasis">-${{ tx['amount']|currency }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end">${{ tx['balance_after']|currency }}</td>
+              <td class="text-end text-muted small">{{ tx['created_at'] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center text-muted py-5">
+        <i class="bi bi-inbox display-6 d-block mb-2"></i>
+        No transactions yet.
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

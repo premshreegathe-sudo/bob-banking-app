@@ -73,6 +73,25 @@ def withdraw():
     if request.method == "POST":
         raw_amount = request.form.get("amount", "").strip()
 
+        # Validation check 1: amount field must not be empty
+        if not raw_amount:
+            flash("Amount is required", "danger")
+            return render_template("withdraw.html", balance=balance), 400
+
+        # Validation check 2: amount must be a positive number
+        try:
+            amount_value = float(raw_amount)
+        except ValueError:
+            amount_value = 0
+        if amount_value <= 0:
+            flash("Amount must be greater than zero", "danger")
+            return render_template("withdraw.html", balance=balance), 400
+
+        # Validation check 3: amount must not exceed current balance
+        if amount_value > balance:
+            flash("Insufficient funds", "danger")
+            return render_template("withdraw.html", balance=balance), 400
+
         success, message, _new_balance = account_service.withdraw(customer_id, raw_amount)
 
         if success:
